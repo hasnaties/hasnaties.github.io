@@ -1,0 +1,40 @@
+---
+import { stack } from '../data/profile';
+type Props = { headingLevel?: 'h3' | 'h4' };
+const { headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+
+<div class="stack-grid">
+  {
+    stack.map((g) => (
+      <div class="stack-group" data-reveal>
+        <H class="h4">{g.group}</H>
+        <p class="meta">{g.items.join(' · ')}</p>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .stack-grid {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .stack-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  @media (min-width: 768px) {
+    .stack-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-6) var(--gutter);
+    }
+  }
+  @media (min-width: 1024px) {
+    .stack-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+</style>

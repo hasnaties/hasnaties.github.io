@@ -28,6 +28,11 @@ const talkHref = contact ? '#contact' : '/#contact';
       crossorigin
     />
     <Seo title={title} description={description} />
+    <script is:inline>
+      // Opt into scroll reveal only with JS + IntersectionObserver + motion allowed
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        document.documentElement.classList.add('js-reveal');
+    </script>
     <slot name="head" />
   </head>
   <body>
@@ -35,9 +40,12 @@ const talkHref = contact ? '#contact' : '/#contact';
     <Header talkHref={talkHref} />
     <main id="main" tabindex="-1">
       <slot />
+      {contact && <Contact />}
     </main>
-    {contact && <Contact />}
     <Footer />
+    <script>
+      import '../scripts/reveal.ts';
+    </script>
   </body>
 </html>
 

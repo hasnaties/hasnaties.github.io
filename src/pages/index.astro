@@ -1,70 +1,301 @@
 ---
-/** Step 1 placeholder: replaced by the full Home page in step 2. */
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
-import Tag from '../components/Tag.astro';
-import Badge from '../components/Badge.astro';
 import Metric from '../components/Metric.astro';
+import CaseCard from '../components/CaseCard.astro';
+import WinCard from '../components/WinCard.astro';
+import StackGroups from '../components/StackGroups.astro';
 import { site } from '../site.config';
+import { howIWork } from '../data/profile';
+import { getWork, getWins, getPosts, winParent, formatMonth } from '../lib/content';
+
+const work = await getWork();
+const wins = await getWins();
+const [latest] = await getPosts();
+const path = Astro.url.pathname;
 ---
 
 <Base title={site.titleSuffix} description={site.subline}>
-  <section class="section blueprint">
+  <!-- 1. Hero (never animated: it is the LCP element) -->
+  <section class="hero blueprint" aria-labelledby="hero-title">
     <div class="container">
       <p class="eyebrow">{site.eyebrow}</p>
-      <h1 class="display">{site.headline}</h1>
-      <p class="sub">{site.subline}</p>
-      <div class="row">
+      <h1 id="hero-title" class="display hero__title">{site.headline}</h1>
+      <p class="hero__sub">{site.subline}</p>
+      <p class="hero__status small">
+        {
+          site.status.map((s, i) => (
+            <>
+              {i > 0 && <span aria-hidden="true"> · </span>}
+              <span>{s}</span>
+            </>
+          ))
+        }
+      </p>
+      <div class="hero__ctas">
         <Button href="#contact">Let's talk</Button>
-        <Button href={site.cv} variant="secondary" download>Download CV</Button>
-        <Button variant="ghost">Copy link</Button>
+        <Button
+          href={site.cv}
+          variant="secondary"
+          download
+          data-umami-event="cv_download"
+          data-umami-event-location={path}>Download CV</Button
+        >
       </div>
     </div>
   </section>
 
-  <section class="section">
-    <div class="container stack">
-      <h2>Component check</h2>
-      <div class="row">
-        <Tag label="TypeScript" />
-        <Tag label="NestJS" />
-        <Badge kind="Benchmark" />
-        <Badge kind="Staging" />
-        <Badge kind="Prototype" />
+  <!-- 2. Proof strip -->
+  <section class="proof" aria-label="Proof">
+    <div class="container proof__grid">
+      <Metric value="7 days" label="4-agent compliance tool, built alone" />
+      <Metric value="0.3 s" label="English live captions, CPU only" badge="Benchmark" />
+      <Metric value="765" label="automated tests passing" />
+    </div>
+  </section>
+
+  <!-- 3. Selected work -->
+  <section class="section" aria-labelledby="work-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="work-title" class="eyebrow">Selected work</h2>
+        <a href="/work/" class="small">All work</a>
       </div>
-      <div class="row">
-        <Metric value="7 days" label="4-agent compliance tool, built alone" />
-        <Metric value="0.3 s" label="English live captions, CPU only" badge="Benchmark" />
-        <Metric value="765" label="automated tests passing" tone="result" />
-      </div>
-      <p>Body UI text with a <a href="/work/">text link</a> and <code>inline code</code>.</p>
-      <div class="prose">
-        <p>
-          Long-form body text at 18/30 on desktop and 17/28 on mobile, capped at 68ch inside the
-          680 px prose column.
-        </p>
+      <div class="grid grid--cases">
+        {work.map((entry) => <CaseCard entry={entry} />)}
       </div>
     </div>
   </section>
+
+  <!-- 4. Wins -->
+  {
+    wins.length > 0 && (
+      <section class="section" aria-labelledby="wins-title">
+        <div class="container">
+          <div class="section__head">
+            <h2 id="wins-title" class="eyebrow">Wins</h2>
+          </div>
+          <div class="grid grid--wins">
+            {wins.map((entry) => (
+              <WinCard entry={entry} parentLabel={winParent(entry, work).label} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 5. How I work -->
+  <section class="section" aria-labelledby="how-title">
+    <div class="container">
+      <h2 id="how-title" class="eyebrow section__label">How I work</h2>
+      <ol role="list" class="how">
+        {
+          howIWork.map((s, i) => (
+            <li class="how__step" data-reveal>
+              <p class="how__num" aria-hidden="true">
+                {i + 1}
+              </p>
+              <h3 class="h4">{s.step}</h3>
+              <p class="meta">{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 6. Stack -->
+  <section class="section" aria-labelledby="stack-title">
+    <div class="container">
+      <h2 id="stack-title" class="eyebrow section__label">Stack</h2>
+      <StackGroups />
+    </div>
+  </section>
+
+  <!-- 7. Latest writing -->
+  {
+    latest && (
+      <section class="section" aria-labelledby="writing-title">
+        <div class="container">
+          <div class="section__head">
+            <h2 id="writing-title" class="eyebrow">Latest writing</h2>
+            <a href="/writing/" class="small">All writing</a>
+          </div>
+          <article class="post-row" data-reveal>
+            <h3 class="h4">
+              <a href={`/writing/${latest.id}/`} class="post-row__link">
+                {latest.data.title}
+              </a>
+            </h3>
+            <p class="small meta">
+              <time datetime={latest.data.date.toISOString()}>{formatMonth(latest.data.date)}</time>
+              <span aria-hidden="true"> · </span>
+              {latest.data.description}
+            </p>
+            <span class="post-row__arrow" aria-hidden="true">→</span>
+          </article>
+        </div>
+      </section>
+    )
+  }
+  <!-- 8. Contact is added by the Base layout -->
 </Base>
 
 <style>
-  .eyebrow {
-    margin-bottom: var(--space-4);
+  /* Hero */
+  .hero {
+    padding-block: var(--space-8);
+    border-bottom: var(--border-w) solid var(--border);
   }
-  .sub {
+  .hero__title {
+    margin-top: var(--space-4);
+    max-width: 22ch;
+  }
+  .hero__sub {
     margin-top: var(--space-5);
-    color: var(--text-2);
     max-width: var(--prose-max);
+    font-size: var(--fs-body-long);
+    line-height: var(--lh-body-long);
+    color: var(--text-2);
   }
-  .row {
+  .hero__status {
+    margin-top: var(--space-4);
+    color: var(--text-2);
+    font-family: var(--font-mono);
+  }
+  .hero__ctas {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4);
-    margin-top: var(--space-5);
+    gap: var(--space-3);
+    margin-top: var(--space-6);
   }
-  .stack > * + * {
-    margin-top: var(--space-5);
+
+  /* Proof strip */
+  .proof {
+    padding-block: var(--space-7);
+  }
+  .proof__grid {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  /* Section heads */
+  .section__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+  .section__head a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h);
+  }
+  .section__label {
+    margin-bottom: var(--space-6);
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--gutter);
+  }
+
+  /* How I work */
+  .how {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .how__step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .how__num {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--fs-small);
+    color: var(--accent);
+  }
+
+  /* Latest writing */
+  .post-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--space-4);
+    row-gap: var(--space-2);
+    padding: var(--space-5);
+    background: var(--surface);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-card);
+    transition:
+      border-color var(--dur-card) var(--ease-out),
+      box-shadow var(--dur-card) var(--ease-out);
+  }
+  .post-row:hover,
+  .post-row:focus-within {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-hover);
+  }
+  .post-row .small {
+    grid-column: 1;
+  }
+  .post-row__link {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .post-row__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-card);
+  }
+  .post-row__link:focus-visible {
+    outline: none;
+  }
+  .post-row__link:focus-visible::after {
+    outline: var(--focus-w) solid var(--accent);
+    outline-offset: var(--focus-offset);
+  }
+  .post-row__arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    color: var(--accent);
+    transition: transform var(--dur-card) var(--ease-out);
+  }
+  .post-row:hover .post-row__arrow {
+    transform: translateX(var(--arrow-shift));
+  }
+
+  @media (min-width: 640px) {
+    .proof__grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--gutter);
+    }
+  }
+  @media (min-width: 768px) {
+    .hero {
+      padding-block: var(--space-9);
+    }
+    .grid--wins {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .how {
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--gutter);
+    }
+    .how__step + .how__step .how__num::before {
+      content: '→ ';
+      color: var(--text-3);
+    }
+  }
+  @media (min-width: 1024px) {
+    .grid--cases,
+    .grid--wins {
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
 </style>

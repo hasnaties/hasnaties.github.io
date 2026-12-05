@@ -1,13 +1,153 @@
 ---
-/** Contact section (#contact). Full layout in step 2, form and events in step 5. */
+/** Contact section (#contact). Form behaviour and analytics are wired in step 5. */
+import Button from './Button.astro';
 import Todo from './Todo.astro';
+import { site } from '../site.config';
+
+const path = Astro.url.pathname;
+const formReady = Boolean(site.web3formsKey);
 ---
 
 <section id="contact" class="section contact" aria-labelledby="contact-title">
-  <div class="container">
-    <p class="eyebrow">Let's talk</p>
-    <h2 id="contact-title">Let's talk</h2>
-    <p><Todo text="contact block (built in steps 2 and 5)" /></p>
+  <div class="container contact__grid">
+    <div class="contact__links" data-reveal>
+      <h2 id="contact-title">Let's talk</h2>
+      <p class="contact__intro">Hiring for a backend or AI role, or have a project in mind?</p>
+
+      {
+        site.booking ? (
+          <Button
+            href={site.booking}
+            rel="noopener"
+            data-umami-event="booking_click"
+            data-umami-event-location={path}>
+            Book a 20-min call
+          </Button>
+        ) : (
+          <p>
+            <Todo text="Cal.com booking link (Book a 20-min call)" />
+          </p>
+        )
+      }
+
+      <div class="contact__email">
+        {
+          site.email ? (
+            <>
+              <a
+                href={`mailto:${site.email}`}
+                data-umami-event="email_click"
+                data-umami-event-location={path}>
+                {site.email}
+              </a>
+              <Button
+                variant="ghost"
+                data-copy={site.email}
+                data-copy-done="Copied"
+                data-copy-event="email_click"
+                aria-label={`Copy email address ${site.email}`}>
+                Copy
+              </Button>
+              <span class="small meta" role="status" data-copy-status />
+            </>
+          ) : (
+            <Todo text="email address + Copy button" />
+          )
+        }
+      </div>
+
+      <ul role="list" class="contact__social">
+        <li>
+          {
+            site.linkedin ? (
+              <a
+                href={site.linkedin}
+                rel="me noopener"
+                data-umami-event="linkedin_click"
+                data-umami-event-location={path}>
+                LinkedIn
+              </a>
+            ) : (
+              <Todo text="LinkedIn URL" />
+            )
+          }
+        </li>
+        <li>
+          {
+            site.github ? (
+              <a
+                href={site.github}
+                rel="me noopener"
+                data-umami-event="github_click"
+                data-umami-event-location={path}>
+                GitHub
+              </a>
+            ) : (
+              <Todo text="GitHub URL" />
+            )
+          }
+        </li>
+      </ul>
+    </div>
+
+    <div class="contact__form-wrap" data-reveal>
+      <form
+        class="form"
+        action="https://api.web3forms.com/submit"
+        method="POST"
+        data-contact-form
+        aria-describedby={formReady ? undefined : 'form-todo'}>
+        <input type="hidden" name="access_key" value={site.web3formsKey} />
+        <input type="hidden" name="subject" value="New message from hasnaties.github.io" />
+        <input type="hidden" name="from_name" value="hasnaties.github.io" />
+        <!-- Honeypot: humans never see or fill this -->
+        <input
+          type="checkbox"
+          name="botcheck"
+          class="visually-hidden"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+        />
+
+        <div class="field">
+          <label for="cf-name">Name</label>
+          <input id="cf-name" name="name" type="text" autocomplete="name" required />
+          <p class="field__error" id="cf-name-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="cf-email">Email</label>
+          <input id="cf-email" name="email" type="email" autocomplete="email" required />
+          <p class="field__error" id="cf-email-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="cf-intent">What's this about?</label>
+          <select id="cf-intent" name="intent" required>
+            <option value="hiring">I'm hiring</option>
+            <option value="project">I have a project</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cf-message">Message</label>
+          <textarea id="cf-message" name="message" rows="4" required></textarea>
+          <p class="field__error" id="cf-message-error" hidden></p>
+        </div>
+
+        {
+          !formReady && (
+            <p id="form-todo">
+              <Todo text="Web3Forms access key in site.config.ts (form is disabled until set)" />
+            </p>
+          )
+        }
+        <p class="form__error" role="alert" hidden data-form-error></p>
+        <Button type="submit" disabled={!formReady} data-submit>
+          <span class="spinner" aria-hidden="true" hidden data-spinner></span>
+          <span data-submit-label>Send</span>
+        </Button>
+      </form>
+      <div class="form__success" role="status" aria-live="polite" data-form-success></div>
+    </div>
   </div>
 </section>
 
@@ -15,8 +155,107 @@ import Todo from './Todo.astro';
   .contact {
     border-top: var(--border-w) solid var(--border);
   }
-  h2 {
-    margin-top: var(--space-2);
-    margin-bottom: var(--space-5);
+  .contact__grid {
+    display: grid;
+    gap: var(--space-7);
+  }
+  .contact__links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+  .contact__intro {
+    color: var(--text-2);
+  }
+  .contact__email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .contact__social {
+    display: flex;
+    gap: var(--space-5);
+  }
+  .contact__social a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h);
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  label {
+    font-weight: 500;
+  }
+  input:not([type='checkbox']):not([type='hidden']),
+  select,
+  textarea {
+    width: 100%;
+    min-height: var(--control-h);
+    padding: var(--space-2) var(--space-3);
+    background: var(--surface);
+    border: var(--border-w) solid var(--text-3);
+    border-radius: var(--radius-control);
+    color: var(--text);
+  }
+  textarea {
+    resize: vertical;
+  }
+  [aria-invalid='true'] {
+    border-color: var(--error) !important;
+  }
+  .field__error,
+  .form__error {
+    color: var(--error);
+    font-size: var(--fs-small);
+    line-height: var(--lh-small);
+  }
+  .form :global(button[type='submit']) {
+    align-self: flex-start;
+  }
+  .form :global(button[disabled]) {
+    cursor: not-allowed;
+    background: var(--text-3);
+  }
+  .spinner {
+    width: var(--space-4);
+    height: var(--space-4);
+    border: var(--spinner-w) solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin var(--dur-spin) linear infinite;
+  }
+  .spinner[hidden] {
+    display: none;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .form__success:empty {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .contact__grid {
+      grid-template-columns: 5fr 7fr;
+      gap: var(--gutter);
+    }
+  }
+  @media (min-width: 1024px) {
+    .contact__grid {
+      gap: var(--space-8);
+    }
   }
 </style>

@@ -112,6 +112,8 @@
   --reveal-shift: 12px;
   --arrow-shift: 4px;
   --press-shift: 1px;
+  --dur-spin: 0.8s;
+  --spinner-w: 2px;
 }
 
 @media (min-width: 768px) {

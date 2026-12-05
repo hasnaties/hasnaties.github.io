@@ -1,0 +1,16 @@
+---
+/** Renders a string; a leading "TODO: ... ." sentence gets the visible TODO style. */
+type Props = { text: string };
+const { text } = Astro.props;
+const m = text.match(/^(TODO:[^.]*\.)\s*(.*)$/s);
+---
+
+{
+  m ? (
+    <>
+      <span class="todo">{m[1]}</span> {m[2]}
+    </>
+  ) : (
+    text
+  )
+}

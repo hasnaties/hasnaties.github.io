@@ -1,0 +1,76 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Badge from './Badge.astro';
+
+type Props = {
+  entry: CollectionEntry<'wins'>;
+  parentLabel: string;
+  headingLevel?: 'h3' | 'h4';
+};
+const { entry, parentLabel, headingLevel = 'h3' } = Astro.props;
+const { data } = entry;
+const H = headingLevel;
+---
+
+<article class="card win-card" data-reveal>
+  <H class="h4 win-card__title">
+    <a href={`/wins/${entry.id}/`} class="win-card__link">{data.title}</a>
+  </H>
+  <p class="win-card__result">
+    <span>{data.result}</span>
+    {data.badge && <Badge kind={data.badge} />}
+  </p>
+  <p class="small meta">From: {parentLabel}</p>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    background: var(--surface);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-card);
+    padding: var(--pad-20);
+    transition:
+      border-color var(--dur-card) var(--ease-out),
+      box-shadow var(--dur-card) var(--ease-out);
+  }
+  .card:hover,
+  .card:focus-within {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-hover);
+  }
+  .win-card__link {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .win-card__link:hover {
+    color: var(--accent-hover);
+  }
+  .win-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-card);
+  }
+  .win-card__link:focus-visible {
+    outline: none;
+  }
+  .win-card__link:focus-visible::after {
+    outline: var(--focus-w) solid var(--accent);
+    outline-offset: var(--focus-offset);
+  }
+  .win-card__result {
+    color: var(--result);
+    font-weight: 500;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .meta {
+    margin-top: auto;
+  }
+</style>

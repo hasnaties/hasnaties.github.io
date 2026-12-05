@@ -1,0 +1,151 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Badge from './Badge.astro';
+import Tag from './Tag.astro';
+import TodoText from './TodoText.astro';
+
+type Props = { entry: CollectionEntry<'work'>; wide?: boolean; headingLevel?: 'h2' | 'h3' };
+const { entry, wide = false, headingLevel = 'h3' } = Astro.props;
+const { data } = entry;
+const href = `/work/${entry.id}/`;
+const H = headingLevel;
+---
+
+<article class:list={['card', 'case-card', { 'case-card--wide': wide }]} data-reveal>
+  <div class="case-card__body">
+    <p class="eyebrow">
+      {data.eyebrow}
+      {data.status && <Badge kind={data.status} />}
+    </p>
+    <H class="h3 case-card__title">
+      <a href={href} class="case-card__link">{data.title}</a>
+    </H>
+    <p class="case-card__outcome"><TodoText text={data.outcome} /></p>
+    {
+      data.metrics.length > 0 && (
+        <ul role="list" class="chips">
+          {data.metrics.map((m) => (
+            <li class="chip">
+              <span class="chip__value">{m.value}</span>
+              <span class="chip__label">{m.label}</span>
+              {m.badge && <Badge kind={m.badge} />}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <ul role="list" class="tags" aria-label="Stack">
+      {
+        data.tags.map((t) => (
+          <li>
+            <Tag label={t} />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="case-card__more" aria-hidden="true">Read case study <span class="arrow">→</span></p>
+  </div>
+  {wide && <div class="case-card__aside"><slot name="aside" /></div>}
+</article>
+
+<style>
+  .card {
+    position: relative;
+    background: var(--surface);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-card);
+    padding: var(--space-5);
+    transition:
+      border-color var(--dur-card) var(--ease-out),
+      box-shadow var(--dur-card) var(--ease-out);
+  }
+  .card:hover,
+  .card:focus-within {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-hover);
+  }
+  .case-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    height: 100%;
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .case-card__link {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .case-card__link:hover {
+    color: var(--accent-hover);
+  }
+  /* Whole card is clickable via the title link */
+  .case-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-card);
+  }
+  .case-card__link:focus-visible {
+    outline: none;
+  }
+  .case-card__link:focus-visible::after {
+    outline: var(--focus-w) solid var(--accent);
+    outline-offset: var(--focus-offset);
+  }
+  .case-card__outcome {
+    color: var(--text-2);
+  }
+  .chips {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-block: var(--space-3);
+    border-block: var(--border-w) solid var(--border);
+  }
+  .chip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    font-size: var(--fs-small);
+    line-height: var(--lh-small);
+    color: var(--text-2);
+  }
+  .chip__value {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--fs-body);
+    color: var(--text);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .case-card__more {
+    margin-top: auto;
+    padding-top: var(--space-2);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .arrow {
+    display: inline-block;
+    transition: transform var(--dur-card) var(--ease-out);
+  }
+  .card:hover .arrow,
+  .card:focus-within .arrow {
+    transform: translateX(var(--arrow-shift));
+  }
+
+  @media (min-width: 1024px) {
+    .case-card--wide {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: var(--gutter);
+    }
+  }
+</style>
