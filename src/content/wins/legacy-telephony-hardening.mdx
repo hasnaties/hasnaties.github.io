@@ -6,3 +6,20 @@ result: PHP 7.4 → 8.5, SQL injection fixed, 2 CVEs mitigated, secret scanning 
 parent: call-center-ai
 tags: [PHP, CodeIgniter, GitLeaks, Asterisk]
 ---
+
+<Todo text="final copy from owner (spec target: 250–400 words)." />
+
+
+## Problem
+
+The call-center CRM ran on PHP 7.4 and CodeIgniter 3.1.10. It had a SQL injection and known CVEs.
+
+## Fix
+
+- Upgraded PHP 7.4 → 8.5 and CodeIgniter 3.1.10 → 3.1.13.
+- Fixed the SQL injection and mitigated 2 CVEs.
+- Added GitLeaks secret scanning to CI.
+
+## Result
+
+The platform runs on PHP 8.5, with the SQL injection fixed, 2 CVEs mitigated and secret scanning on every CI run.

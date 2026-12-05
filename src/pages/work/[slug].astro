@@ -1,0 +1,21 @@
+---
+import { render } from 'astro:content';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { mdxComponents } from '../../components/mdx';
+import { getWork, getWins } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const [work, wins] = await Promise.all([getWork(), getWins()]);
+  return work.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, relatedWins: wins.filter((w) => w.data.parent === entry.id) },
+  }));
+}
+
+const { entry, relatedWins } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<CaseStudy entry={entry} headings={headings} relatedWins={relatedWins}>
+  <Content components={mdxComponents} />
+</CaseStudy>

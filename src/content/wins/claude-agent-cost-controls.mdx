@@ -6,3 +6,20 @@ result: Per-call budget, 150k-token input cap, daily cap
 parent: compliance-agents
 tags: [Claude API, Haiku, Sonnet]
 ---
+
+<Todo text="final copy from owner (spec target: 250–400 words)." />
+
+
+## Problem
+
+A bilingual compliance tool runs 4 Claude agents over evidence documents and policy. Model spend needed hard limits from the start.
+
+## Fix
+
+- A per-call budget on every agent call.
+- A 150,000-token input cap.
+- A daily token cap, with Haiku on high-volume steps and Sonnet on judgment steps.
+
+## Result
+
+All 4 agents run inside a per-call budget, a 150k-token input cap and a daily cap. The tool shipped in 7 days with 765 automated tests.

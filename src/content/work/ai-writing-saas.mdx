@@ -19,3 +19,57 @@ tldr:
   - Chargebee, Stripe and PayPal billing
   - UI in 12 languages
 ---
+
+<Todo text="final copy from owner (spec target: 800–1,200 words). This draft uses only facts from the spec." />
+
+## Problem
+
+<Todo text="owner to add the problem statement." />
+
+## Constraints
+
+<Todo text="owner to add constraints." />
+
+## Architecture
+
+<Todo text="anonymized architecture diagram (added in step 5)." />
+
+## What I did
+
+<Decision
+  title="Compared LLMs and AI services per feature"
+  why="Each feature was matched to a model or service, moving to faster options."
+/>
+
+<Decision
+  title="Intent-based routing from chat to tools"
+  why="The AI chat routes requests to the 4 AI tools based on intent."
+/>
+
+<Decision
+  title="One billing model over 3 providers' webhooks"
+  options="Chargebee, Stripe and PayPal webhooks."
+  why="One model covers trials, proration and team seats across all three."
+/>
+
+<Decision
+  title="Rebuilt PostHog analytics, V1 → V4"
+/>
+
+<Decision
+  title="Google Cloud services"
+  options="Cloud Run, Cloud Build, Pub/Sub and Secret Manager."
+/>
+
+## Outcome
+
+<MetricGrid>
+  <Metric value="343" label="non-merge commits, second-largest contributor to the new web app" tone="result" />
+  <Metric value="4" label="AI tools, plus AI chat routing and a Chrome extension" tone="result" />
+  <Metric value="12" label="UI locales" tone="result" />
+  <Metric value="3" label="billing providers: Chargebee, Stripe, PayPal" tone="result" />
+</MetricGrid>
+
+## What I'd do next
+
+<Todo text="owner to add." />

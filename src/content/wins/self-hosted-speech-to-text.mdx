@@ -7,3 +7,20 @@ badge: Benchmark
 parent: call-center-ai
 tags: [Moonshine, IndicConformer, faster-whisper, Vosk]
 ---
+
+<Todo text="final copy from owner (spec target: 250–400 words)." />
+
+
+## Problem
+
+Contact-center agents needed live captions in English, Urdu and Punjabi. Paid APIs and GPUs were not an option, so speech-to-text had to run on CPU only.
+
+## Fix
+
+- Prototyped with Vosk, then faster-whisper, and ran A/B tests between candidates.
+- Moved English to Moonshine v2.
+- Moved Urdu and Punjabi to IndicConformer (ONNX), behind a language router.
+
+## Result
+
+English captions reached 0.3 s median and 0.4 s p90 on a single call <Badge kind="Benchmark" />, on CPU only, at about 5 cores per English call <Badge kind="Benchmark" />. Whisper was retired 16 days after the first speech-to-text prototype.

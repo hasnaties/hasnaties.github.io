@@ -1,0 +1,117 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Base from './Base.astro';
+import Badge from '../components/Badge.astro';
+import Tag from '../components/Tag.astro';
+import CopyButton from '../components/CopyButton.astro';
+
+type Props = {
+  entry: CollectionEntry<'wins'>;
+  parent: { label: string; href?: string };
+};
+const { entry, parent } = Astro.props;
+const { data } = entry;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<Base title={data.title} description={data.description}>
+  <article class="win container" data-slug={entry.id} data-view-event="win_view">
+    <div class="win__topbar">
+      <nav aria-label="Breadcrumb" class="small">
+        <a href="/work/#wins">Wins</a>
+        <span aria-hidden="true"> · </span>
+        from: {parent.href ? <a href={parent.href}>{parent.label}</a> : <span>{parent.label}</span>}
+      </nav>
+      <CopyButton url={url} slug={entry.id} />
+    </div>
+
+    <h1>{data.title}</h1>
+    <p class="win__result">
+      <span>{data.result}</span>
+      {data.badge && <Badge kind={data.badge} />}
+    </p>
+
+    <div class="prose win__body">
+      <slot />
+    </div>
+
+    <div class="win__foot">
+      <ul role="list" class="win__tags" aria-label="Stack">
+        {
+          data.tags.map((t) => (
+            <li>
+              <Tag label={t} />
+            </li>
+          ))
+        }
+      </ul>
+      {
+        parent.href && (
+          <a href={parent.href} class="win__more">
+            Read the full case study <span aria-hidden="true">→</span>
+          </a>
+        )
+      }
+    </div>
+  </article>
+</Base>
+
+<style>
+  .win {
+    padding-top: var(--space-6);
+    padding-bottom: var(--section-pad);
+  }
+  .win__topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+    color: var(--text-2);
+  }
+  .win__topbar a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h);
+  }
+  h1 {
+    max-width: 24ch;
+  }
+  .win__result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    color: var(--result);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--fs-h4);
+    line-height: var(--lh-h4);
+  }
+  .win__body {
+    margin-top: var(--space-7);
+  }
+  .win__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    max-width: var(--prose-max);
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: var(--border-w) solid var(--border);
+  }
+  .win__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .win__more {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h);
+    font-weight: 600;
+  }
+</style>

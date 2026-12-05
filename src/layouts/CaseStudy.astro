@@ -1,0 +1,219 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import Base from './Base.astro';
+import Badge from '../components/Badge.astro';
+import Tag from '../components/Tag.astro';
+import TLDR from '../components/TLDR.astro';
+import CopyButton from '../components/CopyButton.astro';
+import WinCard from '../components/WinCard.astro';
+import TodoText from '../components/TodoText.astro';
+import Todo from '../components/Todo.astro';
+
+type Props = {
+  entry: CollectionEntry<'work'>;
+  headings: MarkdownHeading[];
+  relatedWins: CollectionEntry<'wins'>[];
+};
+const { entry, headings, relatedWins } = Astro.props;
+const { data } = entry;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const toc = [
+  ...headings.filter((h) => h.depth === 2),
+  ...(relatedWins.length ? [{ depth: 2, slug: 'related-wins', text: 'Related Wins' }] : []),
+];
+---
+
+<Base title={data.title} description={data.description}>
+  <article class="case" data-slug={entry.id} data-view-event="case_study_view">
+    <header class="case__header container">
+      <div class="case__topbar">
+        <a href="/work/" class="case__back">← Work</a>
+        <CopyButton url={url} slug={entry.id} />
+      </div>
+      <p class="eyebrow">{data.eyebrow}</p>
+      <h1>{data.title}</h1>
+      <p class="case__outcome"><TodoText text={data.outcome} /></p>
+      <dl class="case__meta small">
+        <div><dt>Role</dt><dd><TodoText text={data.role} /></dd></div>
+        <div><dt>Dates</dt><dd>{data.dates}</dd></div>
+        <div><dt>Client</dt><dd>{data.client}</dd></div>
+        <div>
+          <dt>Team</dt>
+          <dd>{data.team ? <TodoText text={data.team} /> : <Todo text="owner to add" />}</dd>
+        </div>
+        {
+          data.status && (
+            <div>
+              <dt>Status</dt>
+              <dd>
+                <Badge kind={data.status} />
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+      <ul role="list" class="case__tags" aria-label="Stack">
+        {
+          data.tags.map((t) => (
+            <li>
+              <Tag label={t} />
+            </li>
+          ))
+        }
+      </ul>
+      <div class="case__tldr">
+        <TLDR items={data.tldr} />
+      </div>
+    </header>
+
+    <div class="container case__layout">
+      <nav class="rail" aria-label="Contents">
+        <p class="eyebrow">Contents</p>
+        <ol role="list">
+          {
+            toc.map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <div class="case__body">
+        <div class="prose">
+          <slot />
+        </div>
+
+        {
+          relatedWins.length > 0 && (
+            <section class="related" aria-labelledby="related-wins">
+              <h2 id="related-wins">Related Wins</h2>
+              <div class="related__grid">
+                {relatedWins.map((w) => (
+                  <WinCard entry={w} parentLabel={data.short} />
+                ))}
+              </div>
+            </section>
+          )
+        }
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .case__header {
+    padding-top: var(--space-6);
+  }
+  .case__topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+  .case__back {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h);
+  }
+  h1 {
+    margin-top: var(--space-3);
+    max-width: 24ch;
+  }
+  .case__outcome {
+    margin-top: var(--space-4);
+    max-width: var(--prose-max);
+    font-size: var(--fs-body-long);
+    line-height: var(--lh-body-long);
+    color: var(--text-2);
+  }
+  .case__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+    margin-top: var(--space-5);
+  }
+  .case__meta dt {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--fs-eyebrow);
+    line-height: var(--lh-eyebrow);
+    letter-spacing: var(--track-eyebrow);
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+  .case__meta dd {
+    margin: var(--space-1) 0 0;
+  }
+  .case__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+  }
+  .case__tldr {
+    margin-top: var(--space-6);
+    max-width: var(--prose-max);
+  }
+
+  .case__layout {
+    padding-block: var(--space-7) var(--section-pad);
+  }
+  .rail {
+    display: none;
+  }
+  .related {
+    margin-top: var(--space-8);
+  }
+  .related__grid {
+    display: grid;
+    gap: var(--gutter);
+    margin-top: var(--space-5);
+  }
+
+  /* MDX content helpers */
+  .prose :global(figure) {
+    margin-block: var(--space-6);
+  }
+
+  @media (min-width: 768px) {
+    .related__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .case__layout {
+      display: grid;
+      grid-template-columns: var(--rail-w) minmax(0, 1fr);
+      gap: var(--space-7);
+    }
+    .rail {
+      display: block;
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-6));
+      align-self: start;
+    }
+    .rail ol {
+      margin-top: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      border-left: var(--border-w) solid var(--border);
+    }
+    .rail a {
+      display: block;
+      padding: var(--space-1) var(--space-4);
+      color: var(--text-2);
+      font-size: var(--fs-small);
+      line-height: var(--lh-small);
+      text-decoration: none;
+    }
+    .rail a:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+  }
+</style>

@@ -6,7 +6,7 @@ description: Replaced Whisper with self-hosted speech-to-text and added AI scori
 outcome: Replaced Whisper with self-hosted speech-to-text and added AI scoring, live assist and a voice autopilot to a multi-tenant call-center CRM.
 date: 2026-07-01
 order: 1
-role: Forward Deployed Engineer, main developer
+role: 'Forward Deployed Engineer, main developer (TODO: confirm commit count; not in Approved Facts)'
 dates: Jul 2026 – Dec 2026
 client: A multi-tenant contact center
 status: Staging
@@ -16,7 +16,79 @@ metrics:
   - { value: '3', label: 'caption languages', badge: Staging }
   - { value: '16 days', label: 'first prototype to Whisper retired' }
 tldr:
-  - English captions at 0.3 s median on CPU only
+  - English captions at 0.3 s median on CPU only [Benchmark]
   - Urdu and Punjabi captions with IndicConformer
   - Call scoring, live assist, win-probability gauge and voice autopilot
 ---
+
+<Todo text="final copy from owner (spec target: 800–1,200 words). This draft uses only facts from the spec." />
+
+## Problem
+
+Agents at a multi-tenant contact center needed live captions in English, Urdu and Punjabi. Paid speech-to-text APIs and GPUs were not an option, so everything had to run on CPU.
+
+## Constraints
+
+- CPU only: no GPUs and no paid speech-to-text APIs.
+- Three languages from day one: English, Urdu and Punjabi.
+- An existing CRM and telephony stack: PHP 7.4, CodeIgniter 3.1.10 and Asterisk (AMI, AGI, PJSIP).
+- Multi-tenant, with resellers who need usage caps.
+- <Todo text="any further constraints (timeline, team, hosting)." />
+
+## Architecture
+
+<Todo text="anonymized architecture diagram (added in step 5)." />
+
+## What I did
+
+<Decision
+  title="Replaced Whisper with self-hosted speech-to-text"
+  options="A Vosk prototype, then faster-whisper, then A/B tests that led to Moonshine v2 for English and IndicConformer (ONNX, TODO: confirm model size) for Urdu and Punjabi."
+  why="The captions had to be live and run on CPU only. Whisper was retired 16 days after the first speech-to-text prototype."
+  tradeoff="CPU cost per call: about 5 cores per English call and about 3 per Urdu/Punjabi call [Benchmark]."
+/>
+
+<Decision
+  title="Self-hosted Qwen 2.5 7B for post-call scoring"
+  why="Scoring happens after the call, so it isn't time-critical and can run on a self-hosted model."
+  tradeoff="Each call takes about 13–48 s to score [Staging]."
+/>
+
+<Decision
+  title="Moved the live win-probability gauge to Groq"
+  options="A smaller self-hosted model, tested first, and Groq."
+/>
+
+<Decision
+  title="Voice autopilot with a settle window and an echo guard"
+  why="An 800 ms settle and a 300 ms echo guard, plus canned-reply caching [Staging]."
+/>
+
+<Decision
+  title="Load-tested before go-live"
+  why="A load test found a memory leak of about 175 MiB per session [Benchmark] before go-live."
+/>
+
+The same project also covered platform hardening and metering:
+
+- PHP 7.4 → 8.5 and CodeIgniter 3.1.10 → 3.1.13, a SQL injection fixed, 2 CVEs mitigated and GitLeaks in CI.
+- AI-minutes metering with reseller caps: up to 10,000 minutes, with warnings at 80% and 100% <Badge kind="Staging" />
+
+## Outcome
+
+The system runs on staging. Every latency figure below is a benchmark.
+
+<MetricGrid>
+  <Metric value="0.3 s" label="English captions, median (0.4 s p90), 1 call" badge="Benchmark" tone="result" />
+  <Metric value="1.7 s" label="Urdu/Punjabi captions, median (2.2 s p90), 1 call" badge="Benchmark" tone="result" />
+  <Metric value="4.2 s" label="Urdu/Punjabi captions, median (6.1 s p90), 4 calls" badge="Benchmark" tone="result" />
+  <Metric value="3" label="caption languages: English, Urdu, Punjabi" badge="Staging" tone="result" />
+  <Metric value="16 days" label="from the first speech-to-text prototype to Whisper retired" tone="result" />
+  <Metric value="~175 MiB" label="per-session memory leak found by load test" badge="Benchmark" tone="result" />
+</MetricGrid>
+
+## What I'd do next
+
+- Accuracy benchmarks per language.
+- p95 latency under multi-call load.
+- Fix the session memory leak.

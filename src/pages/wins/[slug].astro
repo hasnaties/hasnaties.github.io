@@ -1,0 +1,21 @@
+---
+import { render } from 'astro:content';
+import WinLayout from '../../layouts/Win.astro';
+import { mdxComponents } from '../../components/mdx';
+import { getWork, getWins, winParent } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const [work, wins] = await Promise.all([getWork(), getWins()]);
+  return wins.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, parent: winParent(entry, work) },
+  }));
+}
+
+const { entry, parent } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<WinLayout entry={entry} parent={parent}>
+  <Content components={mdxComponents} />
+</WinLayout>

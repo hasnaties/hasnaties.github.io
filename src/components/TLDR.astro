@@ -1,0 +1,30 @@
+---
+import TodoText from './TodoText.astro';
+type Props = { items: readonly string[] };
+const { items } = Astro.props;
+---
+
+<aside class="tldr" aria-label="TL;DR">
+  <p class="eyebrow">TL;DR</p>
+  <ul>
+    {items.map((i) => <li><TodoText text={i} /></li>)}
+  </ul>
+</aside>
+
+<style>
+  .tldr {
+    background: var(--accent-tint);
+    border-left: var(--tldr-border) solid var(--accent);
+    border-radius: var(--radius-control);
+    padding: var(--pad-20);
+  }
+  .eyebrow {
+    margin-bottom: var(--space-2);
+  }
+  ul {
+    padding-left: var(--space-5);
+  }
+  li + li {
+    margin-top: var(--space-1);
+  }
+</style>

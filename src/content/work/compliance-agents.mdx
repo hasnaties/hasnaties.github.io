@@ -9,6 +9,7 @@ order: 2
 role: Sole engineer (95 of 95 commits)
 dates: Nov 19–25, 2026
 client: A public-sector client
+team: Sole engineer
 tags: [Claude API, Haiku, Sonnet, Docker, GitHub Actions]
 metrics:
   - { value: '7 days', label: 'built alone' }
@@ -19,3 +20,63 @@ tldr:
   - 765 passing tests, 9 of 9 end-to-end scenarios
   - Per-call budgets and a daily token cap
 ---
+
+<Todo text="final copy from owner (spec target: 800–1,200 words). This draft uses only facts from the spec." />
+
+## Problem
+
+Assessors at a public-sector client compared evidence documents against policy by hand, in two languages: Arabic and English.
+
+## Constraints
+
+- One engineer and 7 days, from first commit to tested release (2026-11-19 → 11-25).
+- Arabic and English, with a right-to-left UI.
+- <Todo text="any further constraints (hosting, data handling)." />
+
+## Architecture
+
+<Todo text="anonymized architecture diagram (added in step 5)." />
+
+## What I did
+
+<Decision
+  title="Split the work into 4 agents"
+  why="Each step has its own agent: evidence extraction, policy matching, comparison and blind evaluation."
+/>
+
+<Decision
+  title="Haiku for high-volume steps, Sonnet for judgment steps"
+  options="Claude Haiku and Claude Sonnet."
+  why="High-volume steps go to Haiku; steps that need judgment go to Sonnet."
+/>
+
+<Decision
+  title="Hard cost controls"
+  why="Every run has a per-call budget, a 150,000-token input cap and a daily token cap."
+/>
+
+<Decision
+  title="Arabic-aware conflict detection and a right-to-left UI"
+  why="Evidence and policy arrive in Arabic and English, so both detection and UI handle right-to-left text."
+/>
+
+<Decision
+  title="CI/CD on day 2"
+  why="Docker and GitHub Actions were in place from day 2, followed by 13 merged PRs."
+/>
+
+## Outcome
+
+<MetricGrid>
+  <Metric value="7 days" label="built alone, first commit to tested release" tone="result" />
+  <Metric value="765" label="automated tests in 47 files" tone="result" />
+  <Metric value="9 of 9" label="end-to-end scenarios passing" tone="result" />
+  <Metric value="4" label="Claude agents (Haiku and Sonnet)" tone="result" />
+  <Metric value="95" label="commits, 13 merged PRs" tone="result" />
+  <Metric value="150k" label="token input cap, plus a daily token cap" tone="result" />
+</MetricGrid>
+
+## What I'd do next
+
+- Record successful deploy runs.
+- Human-review sampling of agent outputs.

@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import CaseCard from '../../components/CaseCard.astro';
+import WinCard from '../../components/WinCard.astro';
+import Todo from '../../components/Todo.astro';
+import { getWork, getWins, winParent } from '../../lib/content';
+
+const work = await getWork();
+const wins = await getWins();
+---
+
+<Base
+  title="Work"
+  description="Case studies and Wins: live speech-to-text, Claude agent pipelines, billing and legacy hardening.">
+  <section class="section work-head">
+    <div class="container">
+      <p class="eyebrow">Work</p>
+      <h1>Work</h1>
+      <p class="intro"><Todo text="one-line intro for the Work page" /></p>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Case studies">
+    <div class="container cases">
+      {
+        work.map((entry) => (
+          <CaseCard entry={entry} wide headingLevel="h2">
+            <div slot="aside" class="aside">
+              <Todo text="diagram thumbnail (step 5)" />
+            </div>
+          </CaseCard>
+        ))
+      }
+    </div>
+  </section>
+
+  {
+    wins.length > 0 && (
+      <section class="section" id="wins" aria-labelledby="wins-title">
+        <div class="container">
+          <h2 id="wins-title" class="eyebrow wins-title">Wins</h2>
+          <div class="grid">
+            {wins.map((entry) => (
+              <WinCard entry={entry} parentLabel={winParent(entry, work).label} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .work-head {
+    padding-bottom: 0;
+  }
+  h1 {
+    margin-top: var(--space-3);
+  }
+  .intro {
+    margin-top: var(--space-4);
+    color: var(--text-2);
+  }
+  .cases {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gutter);
+  }
+  .aside {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: var(--space-10);
+    border-radius: var(--radius-card);
+  }
+  .wins-title {
+    margin-bottom: var(--space-6);
+  }
+  .grid {
+    display: grid;
+    gap: var(--gutter);
+  }
+  @media (min-width: 768px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

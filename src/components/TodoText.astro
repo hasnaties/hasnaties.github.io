@@ -1,16 +1,27 @@
 ---
-/** Renders a string; a leading "TODO: ... ." sentence gets the visible TODO style. */
+/**
+ * Renders a plain string with two inline markers:
+ *  - "TODO: …" (up to a period or closing paren) → visible TODO style
+ *  - "[Benchmark]" / "[Staging]" / "[Prototype]" → caveat badge
+ */
+import Badge from './Badge.astro';
+
 type Props = { text: string };
 const { text } = Astro.props;
-const m = text.match(/^(TODO:[^.]*\.)\s*(.*)$/s);
+const parts = text
+  .split(/(TODO:[^.)]*[.)]?|\[(?:Benchmark|Staging|Prototype)\])/)
+  .filter(Boolean);
+type Kind = 'Benchmark' | 'Staging' | 'Prototype';
 ---
 
 {
-  m ? (
-    <>
-      <span class="todo">{m[1]}</span> {m[2]}
-    </>
-  ) : (
-    text
+  parts.map((p) =>
+    p.startsWith('TODO:') ? (
+      <span class="todo">{p}</span>
+    ) : /^\[(Benchmark|Staging|Prototype)\]$/.test(p) ? (
+      <Badge kind={p.slice(1, -1) as Kind} />
+    ) : (
+      p
+    ),
   )
 }
