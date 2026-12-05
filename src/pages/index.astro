@@ -6,6 +6,7 @@ import CaseCard from '../components/CaseCard.astro';
 import WinCard from '../components/WinCard.astro';
 import StackGroups from '../components/StackGroups.astro';
 import { site } from '../site.config';
+import { personLd } from '../lib/jsonld';
 import { howIWork } from '../data/profile';
 import { getWork, getWins, getPosts, winParent, formatMonth } from '../lib/content';
 
@@ -15,7 +16,11 @@ const [latest] = await getPosts();
 const path = Astro.url.pathname;
 ---
 
-<Base title={site.titleSuffix} description={site.subline}>
+<Base
+  title={site.titleSuffix}
+  description="Backend and AI engineer: voice agents, live speech-to-text and Claude agent pipelines. 4 years shipping software for US and Middle East clients."
+  ogImage="/og/home.png"
+  jsonLd={personLd()}>
   <!-- 1. Hero (never animated: it is the LCP element) -->
   <section class="hero blueprint" aria-labelledby="hero-title">
     <div class="container">

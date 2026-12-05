@@ -9,6 +9,7 @@ import CopyButton from '../components/CopyButton.astro';
 import WinCard from '../components/WinCard.astro';
 import TodoText from '../components/TodoText.astro';
 import Todo from '../components/Todo.astro';
+import { articleLd } from '../lib/jsonld';
 
 type Props = {
   entry: CollectionEntry<'work'>;
@@ -18,13 +19,19 @@ type Props = {
 const { entry, headings, relatedWins } = Astro.props;
 const { data } = entry;
 const url = new URL(Astro.url.pathname, Astro.site).href;
+const og = `/og/work/${entry.id}.png`;
 const toc = [
   ...headings.filter((h) => h.depth === 2),
   ...(relatedWins.length ? [{ depth: 2, slug: 'related-wins', text: 'Related Wins' }] : []),
 ];
 ---
 
-<Base title={data.title} description={data.description}>
+<Base
+  title={data.seoTitle ?? data.title}
+  description={data.description}
+  ogImage={og}
+  ogType="article"
+  jsonLd={articleLd({ title: data.title, description: data.description, path: Astro.url.pathname, date: data.date, image: og })}>
   <article class="case" data-slug={entry.id} data-view-event="case_study_view">
     <header class="case__header container">
       <div class="case__topbar">
@@ -206,12 +213,14 @@ const toc = [
       margin-top: var(--space-3);
       display: flex;
       flex-direction: column;
-      gap: var(--space-1);
+      gap: 0;
       border-left: var(--border-w) solid var(--border);
     }
     .rail a {
-      display: block;
-      padding: var(--space-1) var(--space-4);
+      display: flex;
+      align-items: center;
+      min-height: var(--control-h);
+      padding: 0 var(--space-4);
       color: var(--text-2);
       font-size: var(--fs-small);
       line-height: var(--lh-small);

@@ -14,6 +14,8 @@ const work = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/work' }),
   schema: z.object({
     title: z.string(),
+    /** Shorter <title> when the page title would pass 60 characters */
+    seoTitle: z.string().optional(),
     /** Short project name used in breadcrumbs and Win cards, e.g. "Call-center AI" */
     short: z.string(),
     eyebrow: z.string(),
@@ -56,6 +58,7 @@ const writing = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/writing' }),
   schema: z.object({
     title: z.string(),
+    seoTitle: z.string().optional(),
     description: z.string(),
     date: z.coerce.date(),
     draft: z.boolean().default(false),

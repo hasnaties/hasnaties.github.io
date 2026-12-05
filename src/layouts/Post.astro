@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import Base from './Base.astro';
 import CaseCard from '../components/CaseCard.astro';
 import { formatDate } from '../lib/content';
+import { articleLd } from '../lib/jsonld';
 
 type Props = {
   entry: CollectionEntry<'writing'>;
@@ -11,9 +12,15 @@ type Props = {
 };
 const { entry, readingMinutes, related } = Astro.props;
 const { data } = entry;
+const og = `/og/writing/${entry.id}.png`;
 ---
 
-<Base title={data.title} description={data.description}>
+<Base
+  title={data.seoTitle ?? data.title}
+  description={data.description}
+  ogImage={og}
+  ogType="article"
+  jsonLd={articleLd({ title: data.title, description: data.description, path: Astro.url.pathname, date: data.date, image: og })}>
   <article class="post container">
     <a href="/writing/" class="post__back">← Writing</a>
     <header class="post__header">

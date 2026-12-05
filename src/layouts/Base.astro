@@ -1,18 +1,16 @@
 ---
 import '../styles/global.css';
-import Seo from '../components/Seo.astro';
+import Seo, { type SeoProps } from '../components/Seo.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Contact from '../components/Contact.astro';
 import { site } from '../site.config';
 
-type Props = {
-  title: string;
-  description: string;
+type Props = SeoProps & {
   /** Contact section at the bottom: every page except Privacy and 404 */
   contact?: boolean;
 };
-const { title, description, contact = true } = Astro.props;
+const { contact = true, ...seo } = Astro.props;
 const talkHref = contact ? '#contact' : '/#contact';
 ---
 
@@ -28,7 +26,7 @@ const talkHref = contact ? '#contact' : '/#contact';
       type="font/woff2"
       crossorigin
     />
-    <Seo title={title} description={description} />
+    <Seo {...seo} />
     <script is:inline>
       // Opt into scroll reveal only with JS + IntersectionObserver + motion allowed
       if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches)

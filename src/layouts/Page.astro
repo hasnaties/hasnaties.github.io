@@ -2,11 +2,11 @@
 /** Simple text page (Privacy, 404): no Contact section. */
 import Base from './Base.astro';
 
-type Props = { title: string; description: string; contact?: boolean };
-const { title, description, contact = false } = Astro.props;
+type Props = { title: string; description: string; contact?: boolean; ogImage?: string };
+const { title, description, contact = false, ogImage } = Astro.props;
 ---
 
-<Base title={title} description={description} contact={contact}>
+<Base title={title} description={description} contact={contact} ogImage={ogImage}>
   <section class="section">
     <div class="container prose page">
       <slot />

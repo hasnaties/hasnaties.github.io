@@ -14,7 +14,11 @@ const { data } = entry;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
-<Base title={data.title} description={data.description}>
+<Base
+  title={data.title}
+  description={data.description}
+  ogImage={`/og/wins/${entry.id}.png`}
+  ogType="article">
   <article class="win container" data-slug={entry.id} data-view-event="win_view">
     <div class="win__topbar">
       <nav aria-label="Breadcrumb" class="small">

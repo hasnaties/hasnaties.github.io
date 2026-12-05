@@ -5,6 +5,7 @@ import Timeline from '../components/Timeline.astro';
 import StackGroups from '../components/StackGroups.astro';
 import Todo from '../components/Todo.astro';
 import { site } from '../site.config';
+import { personLd } from '../lib/jsonld';
 import { bio, experience, education, sideProjects } from '../data/profile';
 
 const path = Astro.url.pathname;
@@ -12,7 +13,9 @@ const path = Astro.url.pathname;
 
 <Base
   title="About"
-  description="Hasnat M., backend and AI engineer: 4 years building software for US and Middle East clients. Experience, stack, certificates and side projects.">
+  description="Hasnat M., backend and AI engineer: 4 years building software for US and Middle East clients. Experience, stack, certificates and side projects."
+  ogImage="/og/about.png"
+  jsonLd={personLd()}>
   <section class="section about-head">
     <div class="container about-head__grid">
       <!-- TODO: replace with the square headshot (≥ 800 × 800 px), alt "Hasnat M." -->
