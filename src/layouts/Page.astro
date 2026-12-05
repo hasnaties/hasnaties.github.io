@@ -1,0 +1,21 @@
+---
+/** Simple text page (Privacy, 404): no Contact section. */
+import Base from './Base.astro';
+
+type Props = { title: string; description: string; contact?: boolean };
+const { title, description, contact = false } = Astro.props;
+---
+
+<Base title={title} description={description} contact={contact}>
+  <section class="section">
+    <div class="container prose page">
+      <slot />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page :global(h1) {
+    margin-bottom: var(--space-6);
+  }
+</style>

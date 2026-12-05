@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, formatDate } from '../../lib/content';
+
+const posts = await getPosts();
+---
+
+<Base
+  title="Writing"
+  description="Notes on backend and AI engineering: speech-to-text on CPU, Claude agent pipelines and cost controls.">
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Writing</p>
+      <h1>Writing</h1>
+      <ul role="list" class="posts">
+        {
+          posts.map((p) => (
+            <li class="post-row" data-reveal>
+              <h2 class="h4">
+                <a href={`/writing/${p.id}/`}>{p.data.title}</a>
+              </h2>
+              <p class="small meta">
+                <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+                <span aria-hidden="true"> · </span>
+                {p.data.description}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="small meta rss">Subscribe via <a href="/rss.xml">RSS</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  h1 {
+    margin-top: var(--space-3);
+  }
+  .posts {
+    margin-top: var(--space-7);
+    max-width: var(--prose-max);
+  }
+  .post-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-block: var(--space-5);
+    border-top: var(--border-w) solid var(--border);
+  }
+  .post-row a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .post-row a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+  }
+  .rss {
+    margin-top: var(--space-6);
+  }
+</style>

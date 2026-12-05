@@ -1,0 +1,30 @@
+---
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Page not found" description="This page isn't here. Try the Work or About pages, or get in touch.">
+  <p class="eyebrow">404</p>
+  <h1>This page isn't here.</h1>
+  <ul role="list" class="links">
+    <li><a href="/work/">Work</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/#contact">Contact</a></li>
+  </ul>
+</Page>
+
+<style>
+  .links {
+    padding-left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+  }
+  :global(.prose) .links li {
+    margin-top: 0;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h);
+  }
+</style>

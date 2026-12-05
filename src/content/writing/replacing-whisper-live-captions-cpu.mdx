@@ -6,3 +6,45 @@ date: 2026-12-05
 related: call-center-ai
 tags: [Speech-to-text, Moonshine, IndicConformer]
 ---
+
+**A note on the numbers first:** every latency and CPU figure in this post is a benchmark <Badge kind="Benchmark" /> measured on staging, mostly on a single call. Accuracy per language has not been benchmarked yet.
+
+<Todo text="full post from owner (spec target: 1,200–1,800 words). The outline below uses only facts from the spec." />
+
+## The problem
+
+Agents at a multi-tenant contact center needed live captions in English, Urdu and Punjabi. Paid speech-to-text APIs and GPUs were not an option, so everything had to run on CPU.
+
+<Todo text="expand: the call flow (Asterisk, audio stream, agent screen) and why captions had to be live." />
+
+## What I tried
+
+- A Vosk prototype.
+- faster-whisper.
+- A/B tests between candidates.
+
+<Todo text="expand: what each option showed and why it was dropped." />
+
+## English: Moonshine v2
+
+English moved to Moonshine v2. On a single call, captions reached 0.3 s median and 0.4 s p90 <Badge kind="Benchmark" />, at about 5 CPU cores per call <Badge kind="Benchmark" />.
+
+## Urdu and Punjabi: IndicConformer
+
+Urdu and Punjabi moved to IndicConformer, run with ONNX behind a language router. On a single call, captions reached 1.7 s median and 2.2 s p90; with 4 calls, 4.2 s median and 6.1 s p90 <Badge kind="Benchmark" />. Each Urdu/Punjabi call uses about 3 CPU cores <Badge kind="Benchmark" />.
+
+<Todo text="expand: model export and the language router." />
+
+## Retiring Whisper
+
+Whisper was retired 16 days after the first speech-to-text prototype.
+
+## What the load test found
+
+A load test found a memory leak of about 175 MiB per session <Badge kind="Benchmark" />, before go-live.
+
+## What's next
+
+- Accuracy benchmarks per language.
+- p95 latency under multi-call load.
+- Fixing the session memory leak.

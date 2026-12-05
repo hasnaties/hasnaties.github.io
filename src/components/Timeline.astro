@@ -1,0 +1,88 @@
+---
+import Tag from './Tag.astro';
+import TodoText from './TodoText.astro';
+
+type Item = {
+  dates: string;
+  role: string;
+  company?: string;
+  summary: string;
+  tags: readonly string[];
+};
+type Props = { items: readonly Item[] };
+const { items } = Astro.props;
+---
+
+<ol role="list" class="timeline">
+  {
+    items.map((it) => (
+      <li class="timeline__item" data-reveal>
+        <p class="timeline__dates">{it.dates}</p>
+        <div class="timeline__body">
+          <h3 class="h4">
+            {it.role}
+            {it.company && <span class="timeline__company">, {it.company}</span>}
+          </h3>
+          <p class="meta">
+            <TodoText text={it.summary} />
+          </p>
+          {it.tags.length > 0 && (
+            <ul role="list" class="timeline__tags" aria-label="Stack">
+              {it.tags.map((t) => (
+                <li>
+                  <Tag label={t} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .timeline {
+    display: flex;
+    flex-direction: column;
+  }
+  .timeline__item {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-5);
+    border-top: var(--border-w) solid var(--border);
+  }
+  .timeline__item:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .timeline__dates {
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    line-height: var(--lh-small);
+    color: var(--text-2);
+  }
+  .timeline__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .timeline__company {
+    font-weight: 400;
+    color: var(--text-2);
+  }
+  .timeline__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  @media (min-width: 768px) {
+    .timeline__item {
+      grid-template-columns: var(--label-col) 1fr;
+      gap: var(--gutter);
+    }
+    .timeline__dates {
+      padding-top: var(--space-1);
+    }
+  }
+</style>

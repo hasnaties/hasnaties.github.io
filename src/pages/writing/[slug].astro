@@ -1,0 +1,24 @@
+---
+import { render } from 'astro:content';
+import Post from '../../layouts/Post.astro';
+import { mdxComponents } from '../../components/mdx';
+import { getPosts, getWork } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const [posts, work] = await Promise.all([getPosts(), getWork()]);
+  return posts.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, related: work.find((w) => w.id === entry.data.related) },
+  }));
+}
+
+const { entry, related } = Astro.props;
+const { Content } = await render(entry);
+// ~230 words per minute, MDX tags stripped
+const words = (entry.body ?? '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+const readingMinutes = Math.max(1, Math.round(words / 230));
+---
+
+<Post entry={entry} readingMinutes={readingMinutes} related={related}>
+  <Content components={mdxComponents} />
+</Post>

@@ -1,0 +1,165 @@
+---
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Timeline from '../components/Timeline.astro';
+import StackGroups from '../components/StackGroups.astro';
+import Todo from '../components/Todo.astro';
+import { site } from '../site.config';
+import { bio, experience, education, sideProjects } from '../data/profile';
+
+const path = Astro.url.pathname;
+---
+
+<Base
+  title="About"
+  description="Hasnat M., backend and AI engineer: 4 years building software for US and Middle East clients. Experience, stack, certificates and side projects.">
+  <section class="section about-head">
+    <div class="container about-head__grid">
+      <!-- TODO: replace with the square headshot (≥ 800 × 800 px), alt "Hasnat M." -->
+      <div class="headshot" role="img" aria-label="Hasnat M.">
+        <Todo text="headshot" />
+      </div>
+      <div>
+        <p class="eyebrow">{site.eyebrow}</p>
+        <h1>About</h1>
+        <p class="bio prose">{bio}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="exp-title">
+    <div class="container">
+      <h2 id="exp-title" class="eyebrow label">Experience</h2>
+      <Timeline items={experience} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="stack-title">
+    <div class="container">
+      <h2 id="stack-title" class="eyebrow label">Stack</h2>
+      <StackGroups />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="cert-title">
+    <div class="container two-col">
+      <div>
+        <h2 id="cert-title" class="eyebrow label">Certificates</h2>
+        <ul role="list" class="list">
+          {
+            site.certificates.map((c) => (
+              <li>
+                {c.url ? (
+                  <a href={c.url} rel="noopener">
+                    Anthropic: {c.name}
+                  </a>
+                ) : (
+                  <>
+                    <span>Anthropic: {c.name}</span> <Todo text="certificate link" />
+                  </>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2 id="edu-title" class="eyebrow label">Education</h2>
+        <p class="h4">{education.degree}</p>
+        <p class="meta">
+          {education.school} · <span class="mono">{education.dates}</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="side-title">
+    <div class="container">
+      <h2 id="side-title" class="eyebrow label">Side projects</h2>
+      <ul role="list" class="side">
+        {
+          sideProjects.map((p) => (
+            <li data-reveal>
+              <h3 class="h4">{p.name}</h3>
+              <p class="meta">{p.text}</p>
+              <p>
+                <Todo text={`${p.name} GitHub link`} />
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="cv">
+        <Button
+          href={site.cv}
+          variant="secondary"
+          download
+          data-umami-event="cv_download"
+          data-umami-event-location={path}>Download CV</Button
+        >
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about-head__grid {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .headshot {
+    width: var(--headshot);
+    height: var(--headshot);
+    border-radius: var(--radius-headshot);
+    border: var(--border-w) dashed var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  h1 {
+    margin-top: var(--space-3);
+  }
+  .bio {
+    margin-top: var(--space-5);
+  }
+  .label {
+    margin-bottom: var(--space-6);
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .mono {
+    font-family: var(--font-mono);
+  }
+  .two-col {
+    display: grid;
+    gap: var(--space-8);
+  }
+  .side {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .side li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .cv {
+    margin-top: var(--space-7);
+  }
+  @media (min-width: 768px) {
+    .about-head__grid {
+      grid-template-columns: var(--headshot) 1fr;
+      gap: var(--space-7);
+    }
+    .two-col,
+    .side {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--gutter);
+    }
+  }
+</style>

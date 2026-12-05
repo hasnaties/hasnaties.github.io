@@ -1,0 +1,39 @@
+---
+import Page from '../layouts/Page.astro';
+import Todo from '../components/Todo.astro';
+import { site } from '../site.config';
+---
+
+<Page
+  title="Privacy"
+  description="How hasnaties.github.io handles contact form messages and cookieless analytics. No cookies, no ads, no other trackers.">
+  <h1>Privacy</h1>
+
+  <h2>Who runs this site</h2>
+  <p>
+    This site is run by {site.name}. You can reach me at{' '}
+    {site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : <Todo text="email address" />}.
+  </p>
+
+  <h2>Contact form</h2>
+  <p>
+    If you use the contact form, your name, email and message are sent by Web3Forms to my inbox. I
+    use them only to reply to you.
+  </p>
+
+  <h2>Analytics</h2>
+  <p>
+    This site uses Umami for analytics. Umami sets no cookies and collects no personal data. I see
+    only aggregate page views and clicks.
+  </p>
+
+  <h2>Booking a call</h2>
+  <p>
+    The booking link opens Cal.com. Once you open it, Cal.com's own privacy policy applies.
+  </p>
+
+  <h2>Nothing else</h2>
+  <p>There are no other trackers and no ads on this site.</p>
+
+  <p class="small meta">Last updated: <time datetime="2026-12-05">5 Dec 2026</time></p>
+</Page>

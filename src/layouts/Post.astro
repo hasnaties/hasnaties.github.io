@@ -1,0 +1,67 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Base from './Base.astro';
+import CaseCard from '../components/CaseCard.astro';
+import { formatDate } from '../lib/content';
+
+type Props = {
+  entry: CollectionEntry<'writing'>;
+  readingMinutes: number;
+  related?: CollectionEntry<'work'>;
+};
+const { entry, readingMinutes, related } = Astro.props;
+const { data } = entry;
+---
+
+<Base title={data.title} description={data.description}>
+  <article class="post container">
+    <a href="/writing/" class="post__back">← Writing</a>
+    <header class="post__header">
+      <p class="eyebrow">Writing</p>
+      <h1>{data.title}</h1>
+      <p class="small meta">
+        <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+        <span aria-hidden="true"> · </span>
+        {readingMinutes} min read
+      </p>
+    </header>
+    <div class="prose">
+      <slot />
+    </div>
+
+    {
+      related && (
+        <section class="related" aria-labelledby="related-title">
+          <h2 id="related-title" class="eyebrow">Related case study</h2>
+          <CaseCard entry={related} />
+        </section>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .post {
+    padding-top: var(--space-6);
+    padding-bottom: var(--section-pad);
+  }
+  .post__back {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h);
+  }
+  .post__header {
+    margin-block: var(--space-6) var(--space-7);
+    max-width: var(--prose-max);
+  }
+  h1 {
+    margin-block: var(--space-3) var(--space-4);
+  }
+  .related {
+    max-width: var(--prose-max);
+    margin-top: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+</style>
