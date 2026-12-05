@@ -1,0 +1,20 @@
+---
+type Props = { label: string };
+const { label } = Astro.props;
+---
+
+<span class="tag">{label}</span>
+
+<style>
+  .tag {
+    display: inline-block;
+    padding: var(--tag-pad);
+    border-radius: var(--radius-tag);
+    background: var(--accent-tint);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--fs-eyebrow);
+    line-height: var(--lh-eyebrow);
+  }
+</style>

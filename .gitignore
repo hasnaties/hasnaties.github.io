@@ -1,0 +1,19 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# env and local
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# private planning docs (lists "never show" figures; repo is public)
+Portfolio Spec v1.md
+SPEC.md
+
+# local tooling
+.claude/

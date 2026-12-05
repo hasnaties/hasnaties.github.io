@@ -1,0 +1,142 @@
+/*
+ * Design tokens: the ONLY place hex/rgba values live (spec: Design System).
+ * Breakpoints (min-width, used literally in media queries since CSS vars
+ * can't go in @media): sm 640px · md 768px · lg 1024px · xl 1280px.
+ */
+:root {
+  /* Color */
+  --bg: #fafaf7;
+  --surface: #ffffff;
+  --grid: #eef0f2;
+  --border: #e5e7eb;
+  --text: #111827;
+  --text-2: #4b5563;
+  --text-3: #6b7280; /* 14px and larger only */
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-tint: #eff6ff;
+  --result: #15803d;
+  --caveat-text: #92400e;
+  --caveat-bg: #fef3c7;
+  --code-bg: #f3f4f6;
+  --error: #b91c1c;
+  --on-accent: #ffffff;
+  --bg-90: rgba(250, 250, 247, 0.9); /* header: bg at 90% opacity */
+  --shadow-hover: 0 4px 16px rgba(17, 24, 39, 0.06);
+  --blur: 8px; /* header + bottom bar backdrop */
+
+  /* Fonts */
+  --font-sans: 'IBM Plex Sans', 'Plex Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto,
+    sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Plex Mono Fallback', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type scale: mobile values (base), desktop values at md below */
+  --fs-display: 36px;
+  --lh-display: 44px;
+  --fs-h2: 28px;
+  --lh-h2: 36px;
+  --fs-h3: 22px;
+  --lh-h3: 30px;
+  --fs-h4: 18px;
+  --lh-h4: 26px;
+  --fs-body-long: 17px;
+  --lh-body-long: 28px;
+  --fs-body: 16px;
+  --lh-body: 26px;
+  --fs-small: 14px;
+  --lh-small: 20px;
+  --fs-metric: 32px;
+  --lh-metric: 40px;
+  --fs-eyebrow: 12px;
+  --lh-eyebrow: 16px;
+  --fs-code: 14px;
+  --lh-code: 22px;
+
+  --track-display: -0.02em;
+  --track-h2: -0.01em;
+  --track-eyebrow: 0.08em;
+
+  /* Spacing scale (px): 4, 8, 12, 16, 24, 32, 48, 64, 96, 128 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  /* Component-specific values named in the spec's Components / Layout tables */
+  --page-margin: 20px; /* < 768 */
+  --pad-20: 20px; /* primary button x, TL;DR box, Win card */
+  --tag-pad: 4px 10px;
+  --badge-pad: 2px 8px;
+  --header-h: 64px;
+  --bar-h: 64px; /* mobile sticky bottom bar (44px button + 2 × 10px) */
+  --control-h: 44px;
+  --rail-w: 220px;
+  --headshot: 160px;
+  --content-max: 1120px;
+  --prose-max: 680px;
+  --prose-ch: 68ch;
+  --gutter: 24px;
+  --grid-size: 24px;
+  --border-w: 1px;
+  --tldr-border: 3px;
+  --edge-w: 1.5px;
+  --focus-w: 2px;
+  --focus-offset: 2px;
+  --underline-offset: 4px;
+  --underline-w: 1px;
+
+  /* Section rhythm */
+  --section-pad: var(--space-8); /* 64 mobile, 96 desktop */
+
+  /* Radius */
+  --radius-card: 8px;
+  --radius-control: 6px;
+  --radius-tag: 999px;
+  --radius-headshot: 12px;
+
+  /* Motion */
+  --dur-fast: 150ms;
+  --dur-card: 200ms;
+  --dur-reveal: 300ms;
+  --dur-step: 600ms;
+  --dur-flow: 1.6s;
+  --stagger: 60ms;
+  --ease-out: ease-out;
+  --ease-reveal: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --reveal-shift: 12px;
+  --arrow-shift: 4px;
+  --press-shift: 1px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-margin: 32px;
+    --fs-display: 48px;
+    --lh-display: 56px;
+    --fs-h2: 32px;
+    --lh-h2: 40px;
+    --fs-h3: 24px;
+    --lh-h3: 32px;
+    --fs-h4: 20px;
+    --lh-h4: 28px;
+    --fs-body-long: 18px;
+    --lh-body-long: 30px;
+    --fs-metric: 40px;
+    --lh-metric: 48px;
+    --fs-code: 15px;
+    --lh-code: 24px;
+    --section-pad: var(--space-9);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --page-margin: 48px;
+  }
+}

@@ -1,0 +1,86 @@
+---
+import Todo from './Todo.astro';
+import { site } from '../site.config';
+const path = Astro.url.pathname;
+---
+
+<footer class="footer">
+  <div class="container footer__inner small">
+    <p>© 2026 {site.name}</p>
+    <ul role="list" class="footer__links">
+      <li>
+        {
+          site.linkedin ? (
+            <a
+              href={site.linkedin}
+              rel="me noopener"
+              data-umami-event="linkedin_click"
+              data-umami-event-location={path}>
+              LinkedIn
+            </a>
+          ) : (
+            <Todo text="LinkedIn URL" />
+          )
+        }
+      </li>
+      <li>
+        {
+          site.github ? (
+            <a
+              href={site.github}
+              rel="me noopener"
+              data-umami-event="github_click"
+              data-umami-event-location={path}>
+              GitHub
+            </a>
+          ) : (
+            <Todo text="GitHub URL" />
+          )
+        }
+      </li>
+      <li>
+        <a href={site.cv} download data-umami-event="cv_download" data-umami-event-location={path}
+          >CV</a
+        >
+      </li>
+      <li><a href="/rss.xml">RSS</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: var(--border-w) solid var(--border);
+    color: var(--text-2);
+    padding-block: var(--space-6);
+    /* room for the mobile sticky bar */
+    padding-bottom: calc(var(--space-6) + var(--bar-h));
+  }
+  .footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+  .footer__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h);
+    color: var(--text-2);
+  }
+  .footer__links a:hover {
+    color: var(--accent-hover);
+  }
+  @media (min-width: 768px) {
+    .footer {
+      padding-bottom: var(--space-6);
+    }
+  }
+</style>

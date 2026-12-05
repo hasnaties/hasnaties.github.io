@@ -1,0 +1,7 @@
+---
+/** Visible marker for anything the owner still has to supply (spec build rule 4). */
+type Props = { text: string };
+const { text } = Astro.props;
+---
+
+<span class="todo">TODO: {text}</span>

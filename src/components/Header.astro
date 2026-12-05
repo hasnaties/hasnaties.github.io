@@ -1,0 +1,232 @@
+---
+import Button from './Button.astro';
+import { site, nav } from '../site.config';
+
+type Props = { talkHref: string };
+const { talkHref } = Astro.props;
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path.startsWith(href);
+---
+
+<header class="header" data-header>
+  <div class="container header__inner">
+    <a href="/" class="header__name">{site.name}</a>
+
+    <nav class="header__nav" aria-label="Main">
+      <ul role="list" class="header__links">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="header__actions">
+        <Button
+          href={site.cv}
+          variant="secondary"
+          download
+          data-umami-event="cv_download"
+          data-umami-event-location={path}>Download CV</Button
+        >
+        <Button href={talkHref}>Let's talk</Button>
+      </div>
+    </nav>
+
+    <button
+      type="button"
+      class="header__menu-btn"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-menu-btn>Menu</button
+    >
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" hidden data-menu>
+    <nav class="container" aria-label="Main mobile">
+      <ul role="list">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a
+            href={site.cv}
+            download
+            data-umami-event="cv_download"
+            data-umami-event-location={path}>Download CV</a
+          >
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="bottom-bar">
+  <Button href={talkHref} class="bottom-bar__btn">Let's talk</Button>
+</div>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  // 1px border once the page has scrolled 8px
+  if (header) {
+    const onScroll = () => header.toggleAttribute('data-scrolled', window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  // Disclosure menu (non-modal, so no focus trap)
+  if (btn && menu) {
+    const setOpen = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Close' : 'Menu';
+      menu.hidden = !open;
+    };
+    btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg-90);
+    backdrop-filter: blur(var(--blur));
+    -webkit-backdrop-filter: blur(var(--blur));
+    border-bottom: var(--border-w) solid transparent;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+  .header[data-scrolled] {
+    border-bottom-color: var(--border);
+  }
+  .header__inner {
+    height: calc(var(--header-h) - var(--border-w)); /* 64px total incl. bottom border */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+  }
+  .header__name {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h);
+    color: var(--text);
+    font-weight: 600;
+    font-size: var(--fs-body);
+    text-decoration: none;
+  }
+  .header__name:hover {
+    color: var(--accent-hover);
+  }
+
+  .header__nav {
+    display: none;
+  }
+  .header__links {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .header__links a,
+  .mobile-menu a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h);
+    padding: 0 var(--space-3);
+    color: var(--text-2);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .header__links a:hover,
+  .mobile-menu a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+  }
+  .header__links a[aria-current='page'],
+  .mobile-menu a[aria-current='page'] {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
+  .header__menu-btn {
+    min-height: var(--control-h);
+    min-width: var(--control-h);
+    padding: 0 var(--space-4);
+    background: transparent;
+    border: var(--border-w) solid var(--text);
+    border-radius: var(--radius-control);
+    font-weight: 600;
+    color: var(--text);
+  }
+  .header__menu-btn:hover {
+    color: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .mobile-menu {
+    border-top: var(--border-w) solid var(--border);
+    background: var(--bg);
+    padding-block: var(--space-3);
+  }
+  .mobile-menu a {
+    width: 100%;
+    padding: 0;
+  }
+
+  .bottom-bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    height: var(--bar-h);
+    display: flex;
+    align-items: center;
+    padding-inline: var(--page-margin);
+    background: var(--bg-90);
+    backdrop-filter: blur(var(--blur));
+    -webkit-backdrop-filter: blur(var(--blur));
+    border-top: var(--border-w) solid var(--border);
+  }
+  .bottom-bar :global(.bottom-bar__btn) {
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .header__nav {
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+    }
+    .header__actions {
+      display: flex;
+      gap: var(--space-3);
+    }
+    .header__menu-btn,
+    .mobile-menu,
+    .bottom-bar {
+      display: none;
+    }
+  }
+</style>

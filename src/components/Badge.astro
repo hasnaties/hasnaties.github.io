@@ -1,0 +1,25 @@
+---
+export type BadgeKind = 'Benchmark' | 'Staging' | 'Prototype';
+type Props = { kind: BadgeKind };
+const { kind } = Astro.props;
+---
+
+<span class="badge" title={`${kind} figure`}>{kind.toUpperCase()}</span>
+
+<style>
+  .badge {
+    display: inline-block;
+    padding: var(--badge-pad);
+    border-radius: var(--radius-control);
+    background: var(--caveat-bg);
+    color: var(--caveat-text);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--fs-eyebrow);
+    line-height: var(--lh-eyebrow);
+    letter-spacing: var(--track-eyebrow);
+    text-transform: uppercase;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+</style>

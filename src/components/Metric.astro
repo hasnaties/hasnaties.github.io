@@ -1,0 +1,29 @@
+---
+import Badge, { type BadgeKind } from './Badge.astro';
+
+type Props = { value: string; label: string; badge?: BadgeKind; tone?: 'default' | 'result' };
+const { value, label, badge, tone = 'default' } = Astro.props;
+---
+
+<div class:list={['metric', { 'metric--result': tone === 'result' }]}>
+  <p class="metric__row">
+    <span class="metric-num">{value}</span>
+    {badge && <Badge kind={badge} />}
+  </p>
+  <p class="small meta">{label}</p>
+</div>
+
+<style>
+  .metric__row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .metric--result .metric-num {
+    color: var(--result);
+  }
+  .meta {
+    margin-top: var(--space-1);
+  }
+</style>

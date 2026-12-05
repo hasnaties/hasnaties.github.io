@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Contact from '../components/Contact.astro';
+
+type Props = {
+  title: string;
+  description: string;
+  /** Contact section at the bottom: every page except Privacy and 404 */
+  contact?: boolean;
+};
+const { title, description, contact = true } = Astro.props;
+const talkHref = contact ? '#contact' : '/#contact';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="preload"
+      href="/fonts/plex-sans-var-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <Seo title={title} description={description} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header talkHref={talkHref} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {contact && <Contact />}
+    <Footer />
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

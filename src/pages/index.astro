@@ -1,0 +1,70 @@
+---
+/** Step 1 placeholder: replaced by the full Home page in step 2. */
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Tag from '../components/Tag.astro';
+import Badge from '../components/Badge.astro';
+import Metric from '../components/Metric.astro';
+import { site } from '../site.config';
+---
+
+<Base title={site.titleSuffix} description={site.subline}>
+  <section class="section blueprint">
+    <div class="container">
+      <p class="eyebrow">{site.eyebrow}</p>
+      <h1 class="display">{site.headline}</h1>
+      <p class="sub">{site.subline}</p>
+      <div class="row">
+        <Button href="#contact">Let's talk</Button>
+        <Button href={site.cv} variant="secondary" download>Download CV</Button>
+        <Button variant="ghost">Copy link</Button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container stack">
+      <h2>Component check</h2>
+      <div class="row">
+        <Tag label="TypeScript" />
+        <Tag label="NestJS" />
+        <Badge kind="Benchmark" />
+        <Badge kind="Staging" />
+        <Badge kind="Prototype" />
+      </div>
+      <div class="row">
+        <Metric value="7 days" label="4-agent compliance tool, built alone" />
+        <Metric value="0.3 s" label="English live captions, CPU only" badge="Benchmark" />
+        <Metric value="765" label="automated tests passing" tone="result" />
+      </div>
+      <p>Body UI text with a <a href="/work/">text link</a> and <code>inline code</code>.</p>
+      <div class="prose">
+        <p>
+          Long-form body text at 18/30 on desktop and 17/28 on mobile, capped at 68ch inside the
+          680 px prose column.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .eyebrow {
+    margin-bottom: var(--space-4);
+  }
+  .sub {
+    margin-top: var(--space-5);
+    color: var(--text-2);
+    max-width: var(--prose-max);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+  }
+  .stack > * + * {
+    margin-top: var(--space-5);
+  }
+</style>

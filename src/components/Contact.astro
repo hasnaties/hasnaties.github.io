@@ -1,0 +1,22 @@
+---
+/** Contact section (#contact). Full layout in step 2, form and events in step 5. */
+import Todo from './Todo.astro';
+---
+
+<section id="contact" class="section contact" aria-labelledby="contact-title">
+  <div class="container">
+    <p class="eyebrow">Let's talk</p>
+    <h2 id="contact-title">Let's talk</h2>
+    <p><Todo text="contact block (built in steps 2 and 5)" /></p>
+  </div>
+</section>
+
+<style>
+  .contact {
+    border-top: var(--border-w) solid var(--border);
+  }
+  h2 {
+    margin-top: var(--space-2);
+    margin-bottom: var(--space-5);
+  }
+</style>
