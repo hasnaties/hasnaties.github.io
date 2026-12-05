@@ -174,7 +174,13 @@ const toc = [
     margin-top: var(--space-5);
   }
 
-  /* MDX content helpers */
+  /* MDX content: prose column for text, diagrams use the full body width */
+  .case__body .prose {
+    max-width: none;
+  }
+  .case__body .prose > :global(*:not(.diagram)) {
+    max-width: min(var(--prose-max), var(--prose-ch));
+  }
   .prose :global(figure) {
     margin-block: var(--space-6);
   }

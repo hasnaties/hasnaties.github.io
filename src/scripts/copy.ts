@@ -3,7 +3,7 @@
  * for 2 s, announces it in the nearest [data-copy-status] live region, and
  * fires an Umami event when [data-copy-event] is set.
  */
-type Umami = { track: (event: string, data?: Record<string, string>) => void };
+import { track } from './analytics';
 
 async function copyText(text: string) {
   try {
@@ -42,11 +42,10 @@ document.addEventListener('click', async (e) => {
   }, 2000);
 
   const event = btn.dataset.copyEvent;
-  const umami = (window as unknown as { umami?: Umami }).umami;
-  if (event && umami) {
-    const data: Record<string, string> = btn.dataset.copySlug
-      ? { slug: btn.dataset.copySlug }
-      : { location: location.pathname };
-    umami.track(event, data);
+  if (event) {
+    track(
+      event,
+      btn.dataset.copySlug ? { slug: btn.dataset.copySlug } : { location: location.pathname },
+    );
   }
 });

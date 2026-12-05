@@ -77,6 +77,9 @@
   --bar-h: 64px; /* mobile sticky bottom bar (44px button + 2 × 10px) */
   --control-h: 44px;
   --rail-w: 220px;
+  --diagram-min: 720px; /* diagrams scroll sideways below this width */
+  --dim: 0.3; /* non-active diagram parts while stepping */
+  --dash: 6 4; /* dashed group frames */
   --label-col: 160px; /* Decision block label column (md+) */
   --headshot: 160px;
   --content-max: 1120px;

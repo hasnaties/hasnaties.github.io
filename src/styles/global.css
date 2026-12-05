@@ -237,6 +237,67 @@ a:hover {
   background-size: var(--grid-size) var(--grid-size);
 }
 
+/* ---------- Diagram SVG parts (DiagramSvg.astro) ---------- */
+.diagram-svg .d-node rect {
+  fill: var(--surface);
+  stroke: var(--text-3);
+  stroke-width: var(--border-w);
+}
+.diagram-svg .d-node text {
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  fill: var(--text);
+}
+.diagram-svg .d-group rect {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: var(--border-w);
+  stroke-dasharray: var(--dash);
+}
+.diagram-svg .d-group text {
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  letter-spacing: var(--track-eyebrow);
+  fill: var(--text-2);
+}
+.diagram-svg .d-edge {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: var(--edge-w);
+}
+.diagram-svg .d-arrowhead {
+  fill: var(--text-2);
+}
+.diagram-svg .d-dot {
+  fill: var(--accent);
+  display: none;
+}
+.diagram-svg.is-motion .d-dot {
+  display: inline;
+}
+.diagram-svg .d-node,
+.diagram-svg .d-edge,
+.diagram-svg .d-group {
+  transition: opacity var(--dur-step) var(--ease-out);
+}
+.diagram-svg .d-node rect {
+  transition:
+    stroke var(--dur-step) var(--ease-out),
+    fill var(--dur-step) var(--ease-out);
+}
+.diagram-svg.is-stepping .d-node:not(.is-active),
+.diagram-svg.is-stepping .d-edge:not(.is-active),
+.diagram-svg.is-stepping .d-group {
+  opacity: var(--dim);
+}
+.diagram-svg .d-node.is-active rect {
+  fill: var(--accent-tint);
+  stroke: var(--accent);
+}
+.diagram-svg .d-edge.is-active {
+  stroke: var(--accent);
+}
+
 /* ---------- Utilities ---------- */
 .visually-hidden {
   position: absolute !important;

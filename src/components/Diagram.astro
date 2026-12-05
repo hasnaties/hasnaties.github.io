@@ -1,0 +1,157 @@
+---
+/**
+ * Diagram figure: blueprint grid, "Anonymized" label, Play/Pause + Step through,
+ * numbered step list (the text alternative) and caption.
+ */
+import DiagramSvg from '../diagrams/DiagramSvg.astro';
+import type { DiagramData } from '../diagrams/types';
+
+type Props = { data: DiagramData };
+const { data } = Astro.props;
+const total = Math.max(...data.steps.map((s) => s.n));
+---
+
+<figure class="diagram" data-diagram data-total={total}>
+  <div class="diagram__canvas blueprint">
+    <span class="diagram__label eyebrow">Anonymized</span>
+    <div class="diagram__scroll" tabindex="0" aria-label={`${data.title} (scrolls sideways)`}>
+      <DiagramSvg data={data} />
+    </div>
+  </div>
+
+  <div class="diagram__controls">
+    <button type="button" class="d-btn" aria-pressed="false" data-play hidden>
+      <span aria-hidden="true" class="d-btn__icon" data-play-icon>▶</span>
+      Play
+    </button>
+    <button type="button" class="d-btn" data-step-btn>Step through</button>
+    <span class="small meta" role="status" data-step-status></span>
+  </div>
+
+  <ol role="list" class="diagram__steps small">
+    {
+      data.steps.map((s) => (
+        <li data-step={s.n} data-label={s.label}>
+          <span class="diagram__num">{s.label.match(/^\d+[a-z]?/)?.[0]}</span>
+          <span>{s.label.replace(/^\d+[a-z]?\s*/, '')}</span>
+        </li>
+      ))
+    }
+  </ol>
+  {
+    data.notes && (
+      <ul role="list" class="diagram__notes small meta">
+        {data.notes.map((n) => (
+          <li>{n}</li>
+        ))}
+      </ul>
+    )
+  }
+  <figcaption class="small meta">{data.caption}</figcaption>
+</figure>
+
+<script>
+  import '../scripts/diagram-player.ts';
+</script>
+
+<style>
+  .diagram {
+    margin: 0;
+    max-width: none;
+  }
+  .diagram__canvas {
+    position: relative;
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+  .diagram__label {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    z-index: 1;
+    padding: 0 var(--space-2);
+    background: var(--bg);
+  }
+  .diagram__scroll {
+    overflow-x: auto;
+    padding: var(--space-7) var(--space-4) var(--space-4);
+  }
+  .diagram__scroll :global(svg) {
+    width: 100%;
+    min-width: var(--diagram-min);
+    height: auto;
+  }
+  .diagram__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+  .d-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-h);
+    padding: 0 var(--space-4);
+    background: var(--surface);
+    border: var(--border-w) solid var(--text);
+    border-radius: var(--radius-control);
+    font-weight: 600;
+    font-size: var(--fs-small);
+    color: var(--text);
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+  .d-btn:hover {
+    color: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+  .d-btn[aria-pressed='true'] {
+    background: var(--accent-tint);
+  }
+  .d-btn[hidden] {
+    display: none;
+  }
+  .d-btn__icon {
+    font-family: var(--font-mono);
+  }
+  .diagram__steps {
+    display: grid;
+    gap: var(--space-1) var(--space-5);
+    margin-top: var(--space-4);
+    padding: 0;
+  }
+  .diagram__steps li {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-control);
+    transition: background-color var(--dur-step) var(--ease-out);
+  }
+  .diagram__steps li[aria-current='step'] {
+    background: var(--accent-tint);
+  }
+  .diagram__num {
+    min-width: var(--space-5);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .diagram__notes {
+    margin-top: var(--space-3);
+    padding-left: var(--space-5);
+    list-style: disc;
+  }
+  figcaption {
+    margin-top: var(--space-3);
+  }
+  @media (min-width: 768px) {
+    .diagram__steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
